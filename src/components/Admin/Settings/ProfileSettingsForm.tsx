@@ -1,7 +1,26 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, useTransition } from 'react';
 import { logger } from '@/utils/logger';
+
+const DEFAULT_AVATAR_SRC = '/images/avatar.svg';
+
+/** Guard user-typed preview URLs so next/image never throws on partial input. */
+function resolveAvatarPreviewSrc(photoUrl?: string): string {
+  const trimmed = photoUrl?.trim();
+  if (!trimmed) return DEFAULT_AVATAR_SRC;
+  if (trimmed.startsWith('/')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    // Fall back to default avatar while the user is typing an incomplete URL.
+  }
+  return DEFAULT_AVATAR_SRC;
+}
 
 type ProfileSettingsValues = {
   siteTitle: string;
@@ -160,9 +179,12 @@ export function ProfileSettingsForm({ initialValues }: ProfileSettingsFormProps)
 
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl border border-[var(--border)]/60 bg-[var(--background)]/50">
-              <img
-                src={values.photoUrl || '/images/avatar.svg'}
+              <Image
+                src={resolveAvatarPreviewSrc(values.photoUrl)}
                 alt="Profile Avatar Preview"
+                width={64}
+                height={64}
+                unoptimized
                 className="h-16 w-16 rounded-full object-cover shadow border-2 border-[var(--accent-primary)] shrink-0"
               />
               <div className="flex-1 w-full">

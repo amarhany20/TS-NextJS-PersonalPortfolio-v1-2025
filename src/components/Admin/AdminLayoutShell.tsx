@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -191,9 +192,12 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-black font-bold text-xs shrink-0 shadow border border-[var(--border)]">
                   {avatarPhoto ? (
-                    <img
+                    <Image
                       src={avatarPhoto}
                       alt={user.displayName || user.username}
+                      width={36}
+                      height={36}
+                      unoptimized
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -214,9 +218,12 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
             {isCollapsed && (
               <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-black font-bold text-xs shadow border border-[var(--border)]">
                 {avatarPhoto ? (
-                  <img
+                  <Image
                     src={avatarPhoto}
                     alt={user.displayName || user.username}
+                    width={36}
+                    height={36}
+                    unoptimized
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -303,9 +310,12 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
 
             <div className="flex h-8 w-8 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-black font-bold text-xs shadow border border-[var(--border)]">
               {avatarPhoto ? (
-                <img
+                <Image
                   src={avatarPhoto}
                   alt={user.displayName || user.username}
+                  width={32}
+                  height={32}
+                  unoptimized
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -337,9 +347,12 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-black font-bold text-xs shrink-0 shadow border border-[var(--border)]">
                 {avatarPhoto ? (
-                  <img
+                  <Image
                     src={avatarPhoto}
                     alt={user.displayName || user.username}
+                    width={36}
+                    height={36}
+                    unoptimized
                     className="h-full w-full object-cover"
                   />
                 ) : (

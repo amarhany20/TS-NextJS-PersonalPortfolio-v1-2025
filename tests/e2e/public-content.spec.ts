@@ -163,7 +163,7 @@ test.describe('Public content rendering', () => {
       });
 
       await page.goto(`/portfolio/${slug}`, { waitUntil: 'domcontentloaded' });
-      await expect(page.getByRole('heading', { name: new RegExp(unique) })).toBeVisible();
+      await expect(page.getByRole('heading', { name: new RegExp(String(unique)) })).toBeVisible();
       await expect(page.getByText(secret)).toHaveCount(0);
     } finally {
       await cleanupProject(request, slug);
