@@ -12,9 +12,14 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
+/playwright/.cache
+/playwright/.auth/admin.json
 
 # next.js
 /.next/
+/.next-playwright/
 /out/
 
 # production
@@ -29,9 +34,15 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+test_output.log
+test_output.txt
+test_error.txt
+test_results.log
+playwright_output.log
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -43,6 +54,12 @@ next-env.d.ts
 # Database
 /prisma/dev.db
 /prisma/dev.db-journal
-/prisma/migrations
+/tmp/
+/playwright/.auth/
 
 /src/generated/prisma
+.gemini/
+gha-creds-*.json
+
+# legacy local uploads (storage is Vercel Blob only now)
+/public/uploads/

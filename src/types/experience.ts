@@ -4,24 +4,26 @@ export interface Experience {
   company: string;
   title: string;
   location: string;
-  start: string;          // YYYY-MM
-  end?: string;           // YYYY-MM (absent => present)
-  present: boolean;       // derived convenience flag
-  impact: string;         // primary summary / impact statement
+  start: string; // YYYY-MM
+  end?: string; // YYYY-MM (absent => present)
+  present: boolean; // derived convenience flag
+  impact: string; // primary summary / impact statement
   achievements: string[]; // bullet highlights (trimmed selection)
-  skills: string[];       // technology / stack display
+  skills: string[]; // technology / stack display
   companyUrl?: string | null;
+  displayOrder?: number;
+  published?: boolean;
   createdAt?: string | Date;
   updatedAt?: string | Date;
 }
 
-// Lightweight static seed format (no ids) used in temp-data
+// Lightweight static seed format (no ids) used in static-content
 export interface ExperienceItem {
   company: string;
   title: string;
   location: string;
   start: string; // YYYY-MM
-  end?: string;  // YYYY-MM
+  end?: string; // YYYY-MM
   present?: boolean;
   bullets: readonly string[];
   stack?: readonly string[];

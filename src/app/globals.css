@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   /* Palette */
@@ -10,6 +10,7 @@
   --sidebar: #181a1b;
   --accent-primary: #ffd600; /* yellow */
   --accent-secondary: #058ddb; /* teal/cyan */
+  --accent-contrast: #0f1116; /* high-contrast text on primary accent */
   --accent-muted: #22242b;
   --text-secondary: #bdbdbd;
   --card-bg: #22242b;
@@ -19,12 +20,12 @@
   --warning: #fcc419;
 
   /* Fonts */
-  --font-sans: var(--font-geist-sans, "Geist", Arial, sans-serif);
-  --font-mono: var(--font-geist-mono, "Geist Mono", monospace);
+  --font-sans: var(--font-geist-sans, 'Geist', Arial, sans-serif);
+  --font-mono: var(--font-geist-mono, 'Geist Mono', monospace);
 
   /* Typography scale */
   --fs-2xs: 0.65rem;
-  --fs-xs: 0.70rem;
+  --fs-xs: 0.7rem;
   --fs-sm: 0.78rem;
   --fs-base: 0.88rem; /* slightly larger base for better readability */
   --fs-md: 0.95rem;
@@ -33,15 +34,142 @@
   --fs-2xl: 1.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #111216;
-    --foreground: #fff;
+:root[data-theme='professional-dark'] {
+  --background: #111216;
+  --foreground: #f5f5f7;
   --text-primary: var(--foreground);
   --bg-primary: var(--background);
+  --sidebar: #181a1b;
+  --accent-primary: #ffd600;
+  --accent-secondary: #058ddb;
+  --accent-contrast: #0f1116;
+  --accent-muted: #22242b;
+  --text-secondary: #bdbdbd;
+  --card-bg: #22242b;
+  --border: #242424;
+  --success: #38d996;
+  --danger: #fa5252;
+  --warning: #fcc419;
+}
+
+:root[data-theme='modern-gradient'] {
+  --background: #050818;
+  --foreground: #fdf4ff;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #080c1f;
+  --accent-primary: #905cff;
+  --accent-secondary: #ff6ea9;
+  --accent-contrast: #ffffff;
+  --accent-muted: #111432;
+  --text-secondary: #d9d6f0;
+  --card-bg: #0f1733;
+  --border: #1b1f3a;
+  --success: #47e6b1;
+  --danger: #ff5f87;
+  --warning: #ffd166;
+}
+
+:root[data-theme='minimal-light'] {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #ffffff;
+  --accent-primary: #0ea5e9;
+  --accent-secondary: #6366f1;
+  --accent-contrast: #ffffff;
+  --accent-muted: #e2e8f0;
+  --text-secondary: #64748b;
+  --card-bg: #ffffff;
+  --border: #d0d8e8;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+
+:root[data-theme='ocean-blue'] {
+  --background: #0a1929;
+  --foreground: #e8f4f8;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #0f2338;
+  --accent-primary: #00d4ff;
+  --accent-secondary: #14b8a6;
+  --accent-contrast: #0a1929;
+  --accent-muted: #1a3a52;
+  --text-secondary: #94a3b8;
+  --card-bg: #112240;
+  --border: #1e3a5f;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+
+:root[data-theme='sunset-editorial'] {
+  --background: #120d0d;
+  --foreground: #fff4e6;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #1d1412;
+  --accent-primary: #ff9f1c;
+  --accent-secondary: #ff5d3d;
+  --accent-contrast: #120d0d;
+  --accent-muted: #2c1f1b;
+  --text-secondary: #d7c1af;
+  --card-bg: #1f1715;
+  --border: #3b2822;
+  --success: #52d681;
+  --danger: #ff6b6b;
+  --warning: #ffd166;
+}
+
+:root[data-theme='forest-noir'] {
+  --background: #09110f;
+  --foreground: #edf7ef;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #0d1815;
+  --accent-primary: #7ddf64;
+  --accent-secondary: #c4a35a;
+  --accent-contrast: #09110f;
+  --accent-muted: #14221d;
+  --text-secondary: #a9bbb1;
+  --card-bg: #101a17;
+  --border: #21332c;
+  --success: #51d88a;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+
+:root[data-theme='paper-slate'] {
+  --background: #f7f4ed;
+  --foreground: #16202a;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #ffffff;
+  --accent-primary: #2563eb;
+  --accent-secondary: #0f766e;
+  --accent-contrast: #ffffff;
+  --accent-muted: #e2eaf4;
+  --text-secondary: #475569;
+  --card-bg: #fffdf8;
+  --border: #cbd5e1;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --background: #111216;
+    --foreground: #fff;
+    --text-primary: var(--foreground);
+    --bg-primary: var(--background);
     --sidebar: #181a1b;
     --accent-primary: #ffd600;
     --accent-secondary: #058ddb;
+    --accent-contrast: #0f1116;
     --accent-muted: #22242b;
     --text-secondary: #bdbdbd;
     --card-bg: #22242b;
@@ -56,7 +184,6 @@ body {
   font-size: var(--fs-base);
   margin: 0;
   padding: 0;
-  /* Removed overflow-x hidden to allow sidebar tooltips to overflow */
 }
 
 html {
@@ -64,17 +191,24 @@ html {
 }
 
 /* Global hover text color normalization to avoid abrupt white->black flash */
-.hover-text-invert, a.hover-text-invert, .tag-chip {
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+.hover-text-invert,
+a.hover-text-invert,
+.tag-chip {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
   -webkit-font-smoothing: antialiased;
 }
 .hover-text-invert:hover {
-  color: #000 !important;
+  color: var(--background) !important;
 }
 
 /* Utility for gradient chips to ensure text color transitions smoothly */
 .chip-gradient {
-  transition: background 220ms ease, color 160ms ease;
+  transition:
+    background 220ms ease,
+    color 160ms ease;
   will-change: background, color;
 }
 
@@ -116,6 +250,137 @@ html {
 }
 
 /* Ensure tooltips are always on top */
-.group:hover [class*="z-[9999]"] {
+.group:hover [class*='z-[9999]'] {
   z-index: 9999 !important;
+}
+
+/* Custom scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-muted);
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--background);
+}
+
+/* Quill rich-text editor dark theme (admin blog editor) */
+.ql-toolbar.ql-snow,
+.ql-container.ql-snow {
+  border-color: var(--border);
+  background: var(--card-bg);
+  color: var(--foreground);
+}
+
+.ql-toolbar.ql-snow {
+  border-radius: 0.5rem 0.5rem 0 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ql-container.ql-snow {
+  border-radius: 0 0 0.5rem 0.5rem;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.ql-toolbar.ql-snow .ql-picker-label,
+.ql-toolbar.ql-snow .ql-stroke,
+.ql-toolbar.ql-snow .ql-fill,
+.ql-toolbar.ql-snow .ql-stroke.ql-thin {
+  color: var(--text-secondary);
+  stroke: var(--text-secondary);
+}
+
+.ql-toolbar.ql-snow .ql-fill {
+  fill: var(--text-secondary);
+}
+
+.ql-toolbar.ql-snow .ql-picker-label:hover,
+.ql-toolbar.ql-snow .ql-picker-label.ql-active,
+.ql-toolbar.ql-snow button:hover,
+.ql-toolbar.ql-snow button.ql-active,
+.ql-toolbar.ql-snow .ql-picker-item:hover {
+  color: var(--accent-primary);
+}
+
+.ql-toolbar.ql-snow .ql-picker-label:hover .ql-stroke,
+.ql-toolbar.ql-snow .ql-picker-label.ql-active .ql-stroke,
+.ql-toolbar.ql-snow button:hover .ql-stroke,
+.ql-toolbar.ql-snow button.ql-active .ql-stroke {
+  stroke: var(--accent-primary);
+}
+
+.ql-toolbar.ql-snow .ql-picker-label:hover .ql-fill,
+.ql-toolbar.ql-snow .ql-picker-label.ql-active .ql-fill,
+.ql-toolbar.ql-snow button:hover .ql-fill,
+.ql-toolbar.ql-snow button.ql-active .ql-fill {
+  fill: var(--accent-primary);
+}
+
+.ql-toolbar.ql-snow .ql-picker-options {
+  background: var(--card-bg);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.ql-toolbar.ql-snow .ql-picker-item {
+  color: var(--text-secondary);
+}
+
+.ql-toolbar.ql-snow .ql-color-picker .ql-picker-item,
+.ql-toolbar.ql-snow .ql-background .ql-picker-item {
+  width: 14px;
+  height: 14px;
+}
+
+.ql-editor.ql-blank::before {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+.ql-editor {
+  min-height: 240px;
+  color: var(--foreground);
+}
+
+.ql-editor a {
+  color: var(--accent-secondary);
+}
+
+.ql-editor blockquote {
+  border-color: var(--accent-muted);
+  color: var(--text-secondary);
+}
+
+.ql-editor code,
+.ql-editor pre {
+  background: var(--background);
+  color: var(--accent-primary);
+}
+
+.ql-tooltip {
+  background: var(--card-bg);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.ql-tooltip input {
+  background: var(--background);
+  border-color: var(--border);
+  color: var(--foreground);
 }

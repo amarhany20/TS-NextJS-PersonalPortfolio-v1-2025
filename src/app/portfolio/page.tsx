@@ -1,58 +1,37 @@
-import { featuredProjects as featured, nonFeaturedProjects as others } from '@/temp-data';
-import type { Project } from '@/types/portfolio';
-// `Image` import removed (unused)
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 
-function Badge({ children, variant = 'neutral' }: { children: React.ReactNode; variant?: 'neutral' | 'accent' | 'warning' | 'success' }) {
-  const base = 'px-2 py-0.5 rounded-md text-[10px] font-medium tracking-wide uppercase border';
-  const styles: Record<string, string> = {
-    neutral: 'bg-[var(--card-bg)] border-[var(--border)] text-[var(--text-secondary)]',
-    accent: 'bg-[var(--accent-primary)]/10 border-[var(--accent-primary)]/30 text-[var(--accent-primary)]',
-    warning: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
-    success: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
-  };
-  return <span className={`${base} ${styles[variant]}`}>{children}</span>;
+import { PortfolioService } from '@/server/services/PortfolioService';
+import { SettingsService } from '@/server/services/SettingsService';
+import { ProjectGrid } from '@/components/Portfolio/ProjectGrid';
+import { StackFilterBar, filterProjectsByStack } from '@/components/Portfolio/StackFilterBar';
+import { buildPageMetadata } from '@/server/server-utils/seo';
+
+type Props = {
+  searchParams: Promise<{ stack?: string }>;
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata('/portfolio');
 }
 
-function statusVariant(status: Project['status']): 'accent' | 'warning' | 'success' | 'neutral' {
-  switch (status) {
-    case 'in-progress': return 'warning';
-    case 'live': return 'success';
-    case 'planning': return 'neutral';
-    case 'archived': return 'neutral';
-    default: return 'neutral';
+/**
+ * Public portfolio listing sourced from published database records.
+ * Supports `?stack=` query parameter to filter by technology.
+ */
+export default async function PortfolioPage({ searchParams }: Props) {
+  const settings = await SettingsService.getSiteContent();
+
+  if (!settings.visibility.pages.portfolio) {
+    notFound();
   }
-}
 
-export default function PortfolioPage() {
-  const featuredProjects: Project[] = featured;
-  const otherProjects: Project[] = others;
-  
-  const ProjectGrid = ({ projects }: { projects: Project[] }) => (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-      {projects.map(p => (
-  <a key={p.slug} href={`/portfolio/${p.slug}`} className="group bg-[var(--card-bg)] border border-[var(--border)] rounded-lg overflow-hidden flex flex-col hover:border-[var(--accent-primary)]/40 transition">
-          <div className="h-40 w-full bg-gradient-to-br from-[var(--border)]/20 to-transparent" />
-          <div className="p-4 flex flex-col gap-3 flex-1">
-            <div className="flex flex-wrap gap-1">
-              <Badge variant={statusVariant(p.status)}>{p.status.replace('-', ' ')}</Badge>
-              <Badge variant={p.visibility === 'public' ? 'neutral' : 'warning'}>{p.visibility}</Badge>
-              {p.access === 'open-source' ? <Badge variant='accent'>Open Source</Badge> : null}
-            </div>
-            <div className="space-y-1">
-              <h3 className="font-semibold text-foreground group-hover:text-[var(--accent-primary)] transition">{p.title}</h3>
-              <p className="text-xs text-[var(--text-secondary)]">{p.tagline}</p>
-            </div>
-            <p className="text-sm text-[var(--text-secondary)] line-clamp-3 flex-1">{p.intro}</p>
-            <div className="flex flex-wrap gap-2 mt-2">
-              {p.stack.slice(0, 4).map(s => (
-                <span key={s} className="text-[10px] bg-[var(--border)]/30 text-[var(--text-secondary)] px-2 py-0.5 rounded">{s}</span>
-              ))}
-            </div>
-          </div>
-        </a>
-      ))}
-    </div>
-  );
+  const params = await searchParams;
+  const activeStack = params.stack?.trim() || null;
+  const allProjects = await PortfolioService.getPublishedProjects();
+  const filtered = activeStack ? filterProjectsByStack(allProjects, activeStack) : allProjects;
+  const featuredProjects = filtered.filter((project) => project.featured);
+  const otherProjects = filtered.filter((project) => !project.featured);
 
   return (
     <div className="space-y-8">
@@ -61,11 +40,17 @@ export default function PortfolioPage() {
         <p className="text-[var(--text-secondary)]">Selected projects and case studies</p>
       </div>
 
+      <StackFilterBar projects={allProjects} activeStack={activeStack} />
+
+      {filtered.length === 0 && allProjects.length > 0 && <FilterEmptyState stack={activeStack} />}
+
       {featuredProjects.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-semibold text-foreground">Featured Projects</h2>
-            <Badge variant="accent">Featured</Badge>
+            <span className="rounded-md border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--accent-primary)]">
+              Featured
+            </span>
           </div>
           <ProjectGrid projects={featuredProjects} />
         </section>
@@ -77,6 +62,32 @@ export default function PortfolioPage() {
           <ProjectGrid projects={otherProjects} />
         </section>
       )}
+
+      {allProjects.length === 0 && <PortfolioEmptyState />}
     </div>
+  );
+}
+
+function FilterEmptyState({ stack }: { stack: string | null }) {
+  return (
+    <section className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--card-bg)]/60 p-6 text-center">
+      <h2 className="text-lg font-semibold text-foreground">No projects match that filter</h2>
+      <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-secondary)]">
+        {stack
+          ? `No published projects use "${stack}". Try a different filter or clear to see all projects.`
+          : 'No published projects match the current filter.'}
+      </p>
+    </section>
+  );
+}
+
+function PortfolioEmptyState() {
+  return (
+    <section className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--card-bg)]/60 p-8 text-center">
+      <h2 className="text-xl font-semibold text-foreground">Portfolio updates are coming soon</h2>
+      <p className="mx-auto mt-2 max-w-xl text-sm text-[var(--text-secondary)]">
+        Published projects will appear here after they are reviewed and released from the admin CMS.
+      </p>
+    </section>
   );
 }
