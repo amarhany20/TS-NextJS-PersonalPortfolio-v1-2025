@@ -13,6 +13,8 @@ import { ProjectBadges } from '@/components/Portfolio/ProjectBadges';
 import { ProjectMetaGrid } from '@/components/Portfolio/ProjectMetaGrid';
 import { ProjectGallery } from '@/components/Portfolio/ProjectGallery';
 
+export const dynamic = 'force-dynamic';
+
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
 }
