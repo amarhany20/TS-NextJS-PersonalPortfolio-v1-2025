@@ -1,14 +1,23 @@
 'use client';
 
 import { useMemo, type ComponentType } from 'react';
-import * as Icons from 'lucide-react';
+import { Globe, Link as LinkIcon, Mail, MessageCircle, PenSquare, Phone } from 'lucide-react';
+import { Github, Linkedin, Youtube } from '@/components/ui/BrandIcons';
 import type { LinkItem } from '@/types/settings';
 
 type IconComponent = ComponentType<{ size?: number; className?: string }>;
-type IconLibrary = Record<string, IconComponent>;
 
-const iconOr = (name?: string): IconComponent =>
-  (Icons as unknown as IconLibrary)[name || ''] || (Icons as unknown as IconLibrary)['Link'];
+const ICON_MAP: Record<string, IconComponent> = {
+  Github,
+  Linkedin,
+  Youtube,
+  MessageCircle,
+  Mail,
+  PenSquare,
+  Phone,
+  Globe,
+  Link: LinkIcon,
+};
 
 const ICON_HINTS: Array<{ pattern: RegExp; icon: string }> = [
   { pattern: /github/i, icon: 'Github' },
@@ -17,20 +26,16 @@ const ICON_HINTS: Array<{ pattern: RegExp; icon: string }> = [
   { pattern: /whatsapp|wa\.me/i, icon: 'MessageCircle' },
   { pattern: /mail|email/i, icon: 'Mail' },
   { pattern: /medium|blog/i, icon: 'PenSquare' },
-  { pattern: /twitter|x\.com/i, icon: 'Twitter' },
-  { pattern: /instagram/i, icon: 'Instagram' },
-  { pattern: /facebook/i, icon: 'Facebook' },
-  { pattern: /dribbble/i, icon: 'Dribbble' },
+  { pattern: /website|portfolio|ammarhany/i, icon: 'Globe' },
 ];
 
 const COLOR_HINTS: Record<string, string> = {
-  github: '#fff',
+  github: 'var(--foreground)',
   linkedin: '#0A66C2',
   youtube: '#FF0000',
   whatsapp: '#25D366',
-  email: '#ffb400',
-  twitter: '#1DA1F2',
-  x: '#fff',
+  email: 'var(--accent-primary)',
+  website: 'var(--accent-secondary)',
 };
 
 interface SocialLinksProps {
@@ -50,16 +55,14 @@ function guessIconName(link: LinkItem): string {
   return 'Link';
 }
 
-function resolveBrandColor(label?: string): string {
-  if (!label) return 'var(--text-secondary)';
-  const key = label.toLowerCase();
-  if (COLOR_HINTS[key]) return COLOR_HINTS[key];
-  if (key.includes('github')) return COLOR_HINTS.github;
-  if (key.includes('linkedin')) return COLOR_HINTS.linkedin;
-  if (key.includes('youtube')) return COLOR_HINTS.youtube;
-  if (key.includes('whatsapp')) return COLOR_HINTS.whatsapp;
-  if (key.includes('mail')) return COLOR_HINTS.email;
-  if (key.includes('twitter') || key === 'x') return COLOR_HINTS.twitter;
+function resolveBrandColor(label?: string, href?: string): string {
+  const text = `${label ?? ''} ${href ?? ''}`.toLowerCase();
+  if (text.includes('github')) return COLOR_HINTS.github;
+  if (text.includes('linkedin')) return COLOR_HINTS.linkedin;
+  if (text.includes('youtube')) return COLOR_HINTS.youtube;
+  if (text.includes('whatsapp') || text.includes('wa.me')) return COLOR_HINTS.whatsapp;
+  if (text.includes('mail') || text.includes('mailto:')) return COLOR_HINTS.email;
+  if (text.includes('website') || text.includes('portfolio')) return COLOR_HINTS.website;
   return 'var(--text-secondary)';
 }
 
@@ -78,7 +81,7 @@ export default function SocialLinks({ links }: SocialLinksProps) {
       <div className="flex flex-col items-center gap-2">
         {data.map((link) => {
           const iconName = guessIconName(link);
-          const Icon = iconOr(iconName);
+          const Icon = ICON_MAP[iconName] ?? LinkIcon;
           const aria = link.label || 'link';
           const href = link.href;
           const isExternal =
@@ -86,13 +89,14 @@ export default function SocialLinks({ links }: SocialLinksProps) {
             href.startsWith('mailto:') ||
             href.includes('wa.me') ||
             href.startsWith('tel:');
-          const brand = resolveBrandColor(link.label);
+          const brand = resolveBrandColor(link.label, href);
 
           return (
             <a
               key={href}
               href={href}
               aria-label={aria}
+              title={aria}
               target={isExternal ? '_blank' : undefined}
               rel={isExternal ? 'noopener noreferrer' : undefined}
               className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-[var(--accent-muted)] transition-all duration-200 group"
