@@ -38,7 +38,7 @@ export default function SummarySection({ hero }: SummarySectionProps) {
       ) : null}
       {descriptionHtml ? (
         <div
-          className="max-w-2xl text-[var(--text-secondary)] text-lg leading-relaxed space-y-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 mb-2"
+          className="max-w-4xl text-[var(--text-secondary)] text-lg leading-relaxed space-y-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 mb-2"
           dangerouslySetInnerHTML={{ __html: descriptionHtml }}
         />
       ) : null}
