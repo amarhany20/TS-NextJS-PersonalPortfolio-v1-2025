@@ -143,7 +143,7 @@ export default function ContactSection({ details, socialLinks }: ContactSectionP
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-[var(--accent-muted)] hover:bg-[var(--accent-primary)] hover:text-black transition-colors shadow-sm"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-[var(--accent-muted)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-contrast,#0f1116)] transition-colors shadow-sm"
                   >
                     <IconComp className="w-4 h-4" />
                     <span className="text-sm font-medium">{link.label}</span>

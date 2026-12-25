@@ -23,6 +23,10 @@ export const ContactSubmissionService = {
     return records.map(serializeContactSubmission);
   },
 
+  async countUnread(): Promise<number> {
+    return ContactSubmissionRepository.countByStatus('new');
+  },
+
   async updateSubmissionStatus(id: string, status: ContactSubmissionStatus) {
     const record = await ContactSubmissionRepository.updateStatus(id, status);
     if (!record) {

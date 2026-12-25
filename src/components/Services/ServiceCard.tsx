@@ -1,7 +1,9 @@
 'use client';
+import Link from 'next/link';
 import type { Service } from '@/types/service';
 import { useState } from 'react';
 import {
+  ArrowRight,
   Camera,
   Calculator,
   Globe,
@@ -101,6 +103,23 @@ export default function ServiceCard({ service }: ServiceCardProps) {
             </div>
           )}
         </div>
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-[var(--border)]/60 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className="text-xs font-medium text-[var(--text-secondary)] hover:text-foreground transition-colors"
+        >
+          {open ? 'Hide details' : 'View details'}
+        </button>
+        <Link
+          href={`/home?service=${encodeURIComponent(service.title)}#contact`}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+        >
+          <span>Inquire about this</span>
+          <ArrowRight size={14} />
+        </Link>
       </div>
     </article>
   );

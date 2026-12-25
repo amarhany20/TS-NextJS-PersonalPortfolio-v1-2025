@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import React from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 import { PortfolioService } from '@/server/services/PortfolioService';
 import { SettingsService } from '@/server/services/SettingsService';
 import { compileProjectMdx } from '@/server/services/mdx';
-import type { Project } from '@/types/portfolio';
+import { buildCreativeWorkJsonLd, serializeJsonLd } from '@/server/server-utils/jsonLd';
+import { CopyLinkButton } from '@/components/Portfolio/CopyLinkButton';
 import { ProjectBadges } from '@/components/Portfolio/ProjectBadges';
 import { ProjectMetaGrid } from '@/components/Portfolio/ProjectMetaGrid';
 import { ProjectGallery } from '@/components/Portfolio/ProjectGallery';
@@ -90,15 +93,42 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const slug = resolvedParams?.slug;
   if (!slug) return notFound();
 
-  const project: Project | null = await PortfolioService.getProjectBySlug(slug);
+  const [project, allPublished] = await Promise.all([
+    PortfolioService.getProjectBySlug(slug),
+    PortfolioService.getPublishedProjects(),
+  ]);
   if (!project || !project.published || project.visibility !== 'public') {
     return notFound();
   }
 
+  const currentIndex = allPublished.findIndex((item) => item.slug === project.slug);
+  const prevProject = currentIndex > 0 ? allPublished[currentIndex - 1] : null;
+  const nextProject =
+    currentIndex >= 0 && currentIndex < allPublished.length - 1
+      ? allPublished[currentIndex + 1]
+      : null;
+
   const compiledMdx = compileProjectMdx(project.contentMdx);
+  const jsonLd = buildCreativeWorkJsonLd(project, settings);
 
   return (
     <div className="space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/portfolio"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Portfolio</span>
+        </Link>
+        <CopyLinkButton />
+      </div>
+
       <header className="space-y-4">
         <h1 className="text-3xl md:text-4xl font-bold text-foreground">{project.title}</h1>
         <p className="text-[var(--text-secondary)] max-w-3xl text-base md:text-lg">
@@ -137,6 +167,45 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <ProjectMetaGrid project={project} />
         </aside>
       </section>
+
+      {(prevProject || nextProject) && (
+        <nav
+          aria-label="Adjacent portfolio projects"
+          className="grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+        >
+          {prevProject ? (
+            <Link
+              href={`/portfolio/${prevProject.slug}`}
+              className="group flex flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--accent-primary)]/60"
+            >
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)]">
+                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                Previous project
+              </span>
+              <span className="text-sm font-semibold text-foreground group-hover:text-[var(--accent-primary)] transition-colors">
+                {prevProject.title}
+              </span>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {nextProject ? (
+            <Link
+              href={`/portfolio/${nextProject.slug}`}
+              className="group flex flex-col items-end gap-1 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] p-4 text-right transition-colors hover:border-[var(--accent-primary)]/60"
+            >
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)]">
+                Next project
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <span className="text-sm font-semibold text-foreground group-hover:text-[var(--accent-primary)] transition-colors">
+                {nextProject.title}
+              </span>
+            </Link>
+          ) : null}
+        </nav>
+      )}
     </div>
   );
 }

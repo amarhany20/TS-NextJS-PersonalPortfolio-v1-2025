@@ -160,6 +160,78 @@
   --warning: #d97706;
 }
 
+:root[data-theme='nordic-frost'] {
+  --background: #f1f5f9;
+  --foreground: #0f172a;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #ffffff;
+  --accent-primary: #0369a1;
+  --accent-secondary: #4f46e5;
+  --accent-contrast: #ffffff;
+  --accent-muted: #e2e8f0;
+  --text-secondary: #475569;
+  --card-bg: #ffffff;
+  --border: #cbd5e1;
+  --success: #15803d;
+  --danger: #dc2626;
+  --warning: #b45309;
+}
+
+:root[data-theme='midnight-crimson'] {
+  --background: #0d0a0c;
+  --foreground: #faf5f7;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #151013;
+  --accent-primary: #e11d48;
+  --accent-secondary: #f97316;
+  --accent-contrast: #ffffff;
+  --accent-muted: #2a1d24;
+  --text-secondary: #c9b6c0;
+  --card-bg: #1b1418;
+  --border: #32232b;
+  --success: #34d399;
+  --danger: #fb7185;
+  --warning: #fbbf24;
+}
+
+:root[data-theme='amber-graphite'] {
+  --background: #141413;
+  --foreground: #f6f4ef;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #1c1b19;
+  --accent-primary: #f59e0b;
+  --accent-secondary: #2dd4bf;
+  --accent-contrast: #141413;
+  --accent-muted: #2d2b26;
+  --text-secondary: #b8b3a6;
+  --card-bg: #22211e;
+  --border: #35332d;
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #facc15;
+}
+
+:root[data-theme='sage-linen'] {
+  --background: #f4f6f1;
+  --foreground: #14221a;
+  --text-primary: var(--foreground);
+  --bg-primary: var(--background);
+  --sidebar: #fbfcf9;
+  --accent-primary: #15803d;
+  --accent-secondary: #0d9488;
+  --accent-contrast: #ffffff;
+  --accent-muted: #e3ebe0;
+  --text-secondary: #4b5d52;
+  --card-bg: #ffffff;
+  --border: #cfd9c8;
+  --success: #15803d;
+  --danger: #dc2626;
+  --warning: #b45309;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --background: #111216;
@@ -232,13 +304,20 @@ a.hover-text-invert,
   background: var(--card-bg);
 }
 
+.text-foreground {
+  color: var(--foreground);
+}
 .text-accent {
   color: var(--accent-primary);
+}
+.text-accent-contrast {
+  color: var(--accent-contrast, #0f1116);
 }
 .text-primary {
   color: var(--accent-secondary);
 }
-.text-muted {
+.text-muted,
+.text-muted-foreground {
   color: var(--text-secondary);
 }
 .text-card {

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 interface ContactFormProps {
   heading?: string;
@@ -37,6 +38,19 @@ function validate(name: string, email: string, subject: string, message: string)
   return errors;
 }
 
+function ServicePrefillSync({ onPrefill }: { onPrefill: (prefilled: string) => void }) {
+  const searchParams = useSearchParams();
+  const requestedService = searchParams.get('service')?.trim() ?? '';
+
+  useEffect(() => {
+    if (requestedService) {
+      onPrefill(`Inquiry: ${requestedService}`.slice(0, 200));
+    }
+  }, [requestedService, onPrefill]);
+
+  return null;
+}
+
 export function ContactForm({ heading }: ContactFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -45,6 +59,10 @@ export function ContactForm({ heading }: ContactFormProps) {
   const [errors, setErrors] = useState<FormErrors>(EMPTY_ERRORS);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
+
+  const handlePrefill = useCallback((prefilled: string) => {
+    setSubject((current) => (current.trim() ? current : prefilled));
+  }, []);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -97,6 +115,9 @@ export function ContactForm({ heading }: ContactFormProps) {
 
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-6">
+      <Suspense fallback={null}>
+        <ServicePrefillSync onPrefill={handlePrefill} />
+      </Suspense>
       <h3 className="text-lg font-semibold text-foreground mb-4">{heading ?? 'Send a message'}</h3>
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -178,7 +199,7 @@ export function ContactForm({ heading }: ContactFormProps) {
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="inline-flex items-center justify-center w-full rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-black transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center w-full rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-accent-contrast transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === 'submitting' ? 'Sending...' : 'Send Message'}
         </button>

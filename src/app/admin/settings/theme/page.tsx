@@ -8,7 +8,7 @@ export default async function ThemeSettingsPage() {
     <section className="space-y-8 py-6">
       <header className="space-y-3">
         <p className="text-xs uppercase tracking-wide text-[var(--text-secondary)]">
-          Phase 5 · Theme Registry
+          Appearance · Theme Registry
         </p>
         <h1 className="text-2xl font-semibold text-foreground">Appearance & Theme</h1>
         <p className="text-sm text-[var(--text-secondary)]">

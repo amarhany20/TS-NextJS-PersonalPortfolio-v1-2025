@@ -399,7 +399,7 @@ You have two layers of backup:
 
 - **Content** — use the admin CMS (recommended) or edit
   `src/static-content/*` (template-safe fallback data used by the seed).
-- **Themes** — edit `src/themes/index.ts` (7 themes) and apply them from
+- **Themes** — edit `src/themes/index.ts` (11 themes) and apply them from
   **Settings → Theme**.
 - **Styling tokens** — CSS variables in `src/app/globals.css`.
 - **Navigation routes** — `src/static-content/routes.ts`.

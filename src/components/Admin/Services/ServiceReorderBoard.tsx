@@ -160,7 +160,7 @@ export function ServiceReorderBoard({ services }: Props) {
             type="button"
             onClick={handleSave}
             disabled={!dirty || status === 'saving'}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-black transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {status === 'saving' ? 'Saving…' : dirty ? 'Save order' : 'Saved'}
           </button>
@@ -170,7 +170,12 @@ export function ServiceReorderBoard({ services }: Props) {
         </div>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        id="service-reorder-dnd"
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
         <SortableContext
           items={items.map((item) => item.slug)}
           strategy={verticalListSortingStrategy}

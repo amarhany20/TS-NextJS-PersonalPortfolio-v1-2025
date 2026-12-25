@@ -78,7 +78,7 @@ export function BlogTable({ posts }: BlogTableProps) {
             onClick={() => setStatusFilter(filter.value)}
             className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               statusFilter === filter.value
-                ? 'bg-[var(--accent-primary)] text-black border-[var(--accent-primary)]'
+                ? 'bg-[var(--accent-primary)] text-accent-contrast border-[var(--accent-primary)]'
                 : 'border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
             }`}
           >

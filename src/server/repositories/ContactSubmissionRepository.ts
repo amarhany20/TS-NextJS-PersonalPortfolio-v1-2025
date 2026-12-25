@@ -60,6 +60,10 @@ export class ContactSubmissionRepository {
     return mapSubmission(record);
   }
 
+  static async countByStatus(status: ContactSubmissionStatus): Promise<number> {
+    return prisma.contactSubmission.count({ where: { status } });
+  }
+
   static async updateStatus(
     id: string,
     status: ContactSubmissionStatus,

@@ -319,7 +319,7 @@ export function RecommendationForm({ mode, recommendation }: RecommendationFormP
         <button
           type="submit"
           disabled={!hydrated || submitting}
-          className="rounded-lg bg-accent px-6 py-2 text-sm font-semibold text-black shadow transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg bg-accent px-6 py-2 text-sm font-semibold text-accent-contrast shadow transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {!hydrated ? 'Loading…' : submitting ? 'Saving...' : submitLabel}
         </button>

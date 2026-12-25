@@ -62,6 +62,11 @@ export function VisibilitySettingsForm({ initialValues }: VisibilitySettingsForm
           body: JSON.stringify(values),
         });
 
+        if (response.status === 401) {
+          window.location.href = '/login?next=%2Fadmin%2Fsettings%2Fvisibility';
+          return;
+        }
+
         const payload = await response.json().catch(() => null);
 
         if (!response.ok) {
@@ -90,10 +95,12 @@ export function VisibilitySettingsForm({ initialValues }: VisibilitySettingsForm
     <div className="space-y-6">
       {message ? (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+          role={message.type === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`rounded-xl border px-4 py-3 text-sm font-medium text-foreground ${
             message.type === 'success'
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-              : 'border-red-500/40 bg-red-500/10 text-red-200'
+              ? 'border-[var(--success)]/50 bg-[var(--success)]/15'
+              : 'border-[var(--danger)]/50 bg-[var(--danger)]/15'
           }`}
         >
           {message.text}
@@ -188,7 +195,7 @@ export function VisibilitySettingsForm({ initialValues }: VisibilitySettingsForm
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-black transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
+            className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-contrast,#0f1116)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isPending ? 'Saving…' : 'Save visibility settings'}
           </button>

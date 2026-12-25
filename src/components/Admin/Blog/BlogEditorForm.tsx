@@ -159,10 +159,12 @@ export function BlogEditorForm({ mode, initialPost, categories, tags }: BlogEdit
     <form className="space-y-6" onSubmit={handleSubmit}>
       {pendingMessage && (
         <div
-          className={`rounded-lg border px-4 py-3 text-sm ${
+          role={pendingMessage.type === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`rounded-lg border px-4 py-3 text-sm font-medium text-foreground ${
             pendingMessage.type === 'success'
-              ? 'border-emerald-400 bg-emerald-400/10 text-emerald-100'
-              : 'border-red-400 bg-red-400/10 text-red-100'
+              ? 'border-[var(--success)]/60 bg-[var(--success)]/15'
+              : 'border-[var(--danger)]/60 bg-[var(--danger)]/15'
           }`}
         >
           {pendingMessage.text}
@@ -290,7 +292,7 @@ export function BlogEditorForm({ mode, initialPost, categories, tags }: BlogEdit
           className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
             disableSubmit
               ? 'bg-[var(--accent-muted)] text-[var(--text-secondary)] cursor-not-allowed'
-              : 'bg-[var(--accent-primary)] text-black hover:opacity-90'
+              : 'bg-[var(--accent-primary)] text-accent-contrast hover:opacity-90'
           }`}
         >
           {mode === 'create' ? 'Publish post' : 'Save changes'}
@@ -333,7 +335,7 @@ function TaxonomySelector({ label, available, selected, onToggle, onAdd }: Selec
               onClick={() => onToggle(item)}
               className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                 isActive
-                  ? 'bg-[var(--accent-primary)] text-black border-[var(--accent-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-accent-contrast border-[var(--accent-primary)]'
                   : 'border-[var(--border)] text-[var(--text-secondary)]'
               }`}
             >

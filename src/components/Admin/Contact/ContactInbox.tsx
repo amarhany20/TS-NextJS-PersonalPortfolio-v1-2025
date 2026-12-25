@@ -295,7 +295,7 @@ function FilterChip({
       onClick={onClick}
       className={`rounded-full px-3 py-1 text-xs font-medium transition ${
         active
-          ? 'bg-[var(--accent-primary)] text-black shadow'
+          ? 'bg-[var(--accent-primary)] text-accent-contrast shadow'
           : 'border border-[var(--border)] text-muted-foreground hover:border-accent'
       }`}
     >

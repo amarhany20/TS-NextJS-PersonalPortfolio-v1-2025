@@ -14,7 +14,7 @@ export default async function AdminBlogsPage() {
     <section className="space-y-6 py-6">
       <header className="space-y-2">
         <p className="text-sm text-[var(--text-secondary)] uppercase tracking-wide">
-          Phase 5 · Blog Module
+          Content · Blog Module
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <div>
@@ -26,7 +26,7 @@ export default async function AdminBlogsPage() {
           </div>
           <Link
             href="/admin/blogs/new"
-            className="ml-auto rounded-full bg-[var(--accent-primary)] px-4 py-2 text-sm font-medium text-black shadow-sm transition hover:opacity-90"
+            className="ml-auto rounded-full bg-[var(--accent-primary)] px-4 py-2 text-sm font-medium text-accent-contrast shadow-sm transition hover:opacity-90"
           >
             New Post
           </Link>

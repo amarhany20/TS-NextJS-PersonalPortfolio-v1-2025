@@ -272,7 +272,7 @@ export function ServiceForm({ mode, service }: ServiceFormProps) {
         <button
           type="submit"
           disabled={!hydrated || submitting}
-          className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-black transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-accent-contrast transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {!hydrated ? 'Loading…' : submitting ? 'Saving…' : submitLabel}
         </button>

@@ -25,6 +25,10 @@ export function BackupSettingsForm() {
 
     try {
       const res = await fetch('/api/v1/admin/backup');
+      if (res.status === 401) {
+        window.location.href = '/login?next=%2Fadmin%2Fsettings%2Fbackup';
+        return;
+      }
       if (!res.ok) throw new Error('Failed to export database backup.');
 
       const blob = await res.blob();
@@ -74,6 +78,11 @@ export function BackupSettingsForm() {
         body: formData,
       });
 
+      if (res.status === 401) {
+        window.location.href = '/login?next=%2Fadmin%2Fsettings%2Fbackup';
+        return;
+      }
+
       const json = await res.json();
 
       if (!res.ok || !json.success) {
@@ -113,6 +122,11 @@ export function BackupSettingsForm() {
         body: JSON.stringify({ password: purgePassword }),
       });
 
+      if (res.status === 401) {
+        window.location.href = '/login?next=%2Fadmin%2Fsettings%2Fbackup';
+        return;
+      }
+
       const json = await res.json();
 
       if (!res.ok || !json.success) {
@@ -150,27 +164,29 @@ export function BackupSettingsForm() {
       {/* Feedback Banner */}
       {statusMessage && (
         <div
-          className={`p-4 rounded-lg flex items-center gap-3 text-sm font-medium border ${
+          role={statusMessage.type === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`p-4 rounded-lg flex items-center gap-3 text-sm font-medium border text-foreground ${
             statusMessage.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+              ? 'bg-[var(--success)]/15 border-[var(--success)]/50'
+              : 'bg-[var(--danger)]/15 border-[var(--danger)]/50'
           }`}
         >
           {statusMessage.type === 'success' ? (
-            <CheckCircle className="w-5 h-5 shrink-0" />
+            <CheckCircle className="w-5 h-5 shrink-0 text-[var(--success)]" />
           ) : (
-            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <AlertTriangle className="w-5 h-5 shrink-0 text-[var(--danger)]" />
           )}
           <span>{statusMessage.text}</span>
         </div>
       )}
 
       {/* Export Section */}
-      <div className="p-6 rounded-xl border border-white/10 bg-white/5 space-y-4">
-        <div className="flex items-start justify-between gap-4">
+      <div className="p-6 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-              <Download className="w-5 h-5 text-primary" />
+              <Download className="w-5 h-5 text-[var(--accent-primary)]" />
               Download Database Backup (JSON)
             </h3>
             <p className="text-sm text-[var(--text-secondary)]">
@@ -179,9 +195,10 @@ export function BackupSettingsForm() {
             </p>
           </div>
           <button
+            type="button"
             onClick={handleDownloadBackup}
             disabled={isExporting}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-contrast,#0f1116)] font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
           >
             {isExporting ? (
               <>
@@ -199,10 +216,10 @@ export function BackupSettingsForm() {
       </div>
 
       {/* Import / Restore Section */}
-      <div className="p-6 rounded-xl border border-white/10 bg-white/5 space-y-4">
+      <div className="p-6 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] space-y-4">
         <div className="space-y-1">
           <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-            <Upload className="w-5 h-5 text-amber-400" />
+            <Upload className="w-5 h-5 text-[var(--warning)]" />
             Restore Database Backup
           </h3>
           <p className="text-sm text-[var(--text-secondary)]">
@@ -213,14 +230,15 @@ export function BackupSettingsForm() {
         </div>
 
         <div className="space-y-4 pt-2">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <input
               type="file"
               accept=".json,application/json"
               onChange={handleFileChange}
-              className="text-sm text-[var(--text-secondary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-white/10 file:text-foreground hover:file:bg-white/20 cursor-pointer"
+              className="text-sm text-[var(--text-secondary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border file:border-[var(--border)] file:text-sm file:font-semibold file:bg-[var(--accent-muted)] file:text-foreground hover:file:opacity-90 cursor-pointer"
             />
             <button
+              type="button"
               onClick={() => setShowConfirmModal(true)}
               disabled={!file || !restorePassword || isImporting}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-600 text-white font-medium text-sm hover:bg-amber-500 transition-colors disabled:opacity-50 shrink-0"
@@ -247,7 +265,7 @@ export function BackupSettingsForm() {
               value={restorePassword}
               onChange={(e) => setRestorePassword(e.target.value)}
               placeholder="Enter your password to confirm restore"
-              className="w-full max-w-sm px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-foreground text-sm placeholder:text-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/50"
+              className="w-full max-w-sm px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-foreground text-sm placeholder:text-[var(--text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/50"
             />
           </div>
           {file && (
@@ -284,24 +302,25 @@ export function BackupSettingsForm() {
               value={purgePassword}
               onChange={(e) => setPurgePassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full max-w-sm px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-foreground text-sm placeholder:text-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500/50"
+              className="w-full max-w-sm px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-foreground text-sm placeholder:text-[var(--text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500/50"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">
-              Type <span className="font-mono text-rose-400">PURGE</span> to confirm
+              Type <span className="font-mono text-[var(--danger)]">PURGE</span> to confirm
             </label>
             <input
               type="text"
               value={purgeConfirmText}
               onChange={(e) => setPurgeConfirmText(e.target.value)}
               placeholder="PURGE"
-              className="w-full max-w-sm px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-foreground text-sm placeholder:text-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500/50"
+              className="w-full max-w-sm px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-foreground text-sm placeholder:text-[var(--text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500/50"
             />
           </div>
 
           <button
+            type="button"
             onClick={() => setShowPurgeModal(true)}
             disabled={!purgeEnabled || isPurging}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-rose-600 text-white font-medium text-sm hover:bg-rose-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
@@ -328,9 +347,9 @@ export function BackupSettingsForm() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="restore-modal-title"
-            className="bg-gray-900 border border-white/10 rounded-xl p-6 max-w-md w-full space-y-4 shadow-2xl"
+            className="bg-[var(--card-bg)] border border-[var(--border)] rounded-xl p-6 max-w-md w-full space-y-4 shadow-2xl"
           >
-            <div className="flex items-center gap-3 text-amber-400">
+            <div className="flex items-center gap-3 text-[var(--warning)]">
               <AlertTriangle className="w-6 h-6 shrink-0" />
               <h4 id="restore-modal-title" className="text-lg font-semibold text-foreground">
                 Confirm Database Restore
@@ -343,15 +362,17 @@ export function BackupSettingsForm() {
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
+                type="button"
                 onClick={() => {
                   setShowConfirmModal(false);
                   setRestorePassword('');
                 }}
-                className="px-4 py-2 rounded-lg bg-white/10 text-foreground text-sm font-medium hover:bg-white/20 transition-colors"
+                className="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--accent-muted)] text-foreground text-sm font-medium hover:opacity-90 transition-opacity"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleRestoreBackup}
                 className="px-4 py-2 rounded-lg bg-amber-600 text-white text-sm font-medium hover:bg-amber-500 transition-colors"
               >
@@ -369,37 +390,40 @@ export function BackupSettingsForm() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="purge-modal-title"
-            className="bg-gray-900 border border-rose-500/30 rounded-xl p-6 max-w-md w-full space-y-4 shadow-2xl"
+            className="bg-[var(--card-bg)] border border-rose-500/40 rounded-xl p-6 max-w-md w-full space-y-4 shadow-2xl"
           >
-            <div className="flex items-center gap-3 text-rose-400">
+            <div className="flex items-center gap-3 text-[var(--danger)]">
               <AlertTriangle className="w-6 h-6 shrink-0" />
               <h4 id="purge-modal-title" className="text-lg font-semibold text-foreground">
                 Confirm Database Purge
               </h4>
             </div>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              This will <span className="font-semibold text-rose-400">permanently delete</span> all
+              This will{' '}
+              <span className="font-semibold text-[var(--danger)]">permanently delete</span> all
               portfolio projects, blog posts, services, experience, education, skills, certificates,
               recommendations, media files, and contact submissions.
             </p>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               Settings, site profile, and admin accounts will be{' '}
-              <span className="font-semibold text-rose-400">reset to factory defaults</span> from
-              the environment variables. This action{' '}
-              <span className="font-semibold text-rose-400">cannot be undone</span>.
+              <span className="font-semibold text-[var(--danger)]">reset to factory defaults</span>{' '}
+              from the environment variables. This action{' '}
+              <span className="font-semibold text-[var(--danger)]">cannot be undone</span>.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
+                type="button"
                 onClick={() => {
                   setShowPurgeModal(false);
                   setPurgePassword('');
                   setPurgeConfirmText('');
                 }}
-                className="px-4 py-2 rounded-lg bg-white/10 text-foreground text-sm font-medium hover:bg-white/20 transition-colors"
+                className="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--accent-muted)] text-foreground text-sm font-medium hover:opacity-90 transition-opacity"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handlePurgeDatabase}
                 className="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-500 transition-colors"
               >
