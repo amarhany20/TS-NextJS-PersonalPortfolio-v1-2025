@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/server/security/session';
 import { verifyPassword } from '@/server/security/password';
@@ -90,6 +91,11 @@ export async function POST(request: Request) {
     }
 
     const result = await BackupService.importBackup(payload);
+    try {
+      revalidatePath('/', 'layout');
+    } catch {
+      // Ignore outside Next.js request context (e.g. unit tests)
+    }
     return successResponse(result);
   } catch (error) {
     logger.error('[API Backup Import] Failed to restore backup', error);

@@ -7,6 +7,8 @@ import { ServiceService } from '@/server/services/ServiceService';
 import { SettingsService } from '@/server/services/SettingsService';
 import { buildPageMetadata } from '@/server/server-utils/seo';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata('/services', 'Services');
 }

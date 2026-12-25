@@ -15,6 +15,8 @@ import { SettingsService } from '@/server/services/SettingsService';
 import { buildPersonWebSiteJsonLd, serializeJsonLd } from '@/server/server-utils/jsonLd';
 import { buildPageMetadata } from '@/server/server-utils/seo';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata('/home');
 }

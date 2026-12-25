@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
   distDir,
   poweredByHeader: false,
   allowedDevOrigins,
+  // Keep jsdom/isomorphic-dompurify external on Vercel Serverless so Turbopack
+  // does not break jsdom's runtime asset loading on /portfolio/[slug] and /blogs/[slug].
+  serverExternalPackages: ['isomorphic-dompurify', 'jsdom'],
 
   // Image optimization
   images: {

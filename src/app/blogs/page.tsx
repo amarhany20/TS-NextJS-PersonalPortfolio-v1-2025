@@ -5,6 +5,8 @@ import { SettingsService } from '@/server/services/SettingsService';
 import { BlogService } from '@/server/services/BlogService';
 import { BlogListClient } from './BlogListClient';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata(): Promise<Metadata> {
   try {
     const settings = await SettingsService.getSiteContent();
