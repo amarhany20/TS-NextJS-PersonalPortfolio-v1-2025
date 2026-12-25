@@ -8,7 +8,6 @@ import { PortfolioService } from '@/server/services/PortfolioService';
 import { SettingsService } from '@/server/services/SettingsService';
 import { compileProjectMdx } from '@/server/services/mdx';
 import { buildCreativeWorkJsonLd, serializeJsonLd } from '@/server/server-utils/jsonLd';
-import type { Project } from '@/types/portfolio';
 import { CopyLinkButton } from '@/components/Portfolio/CopyLinkButton';
 import { ProjectBadges } from '@/components/Portfolio/ProjectBadges';
 import { ProjectMetaGrid } from '@/components/Portfolio/ProjectMetaGrid';

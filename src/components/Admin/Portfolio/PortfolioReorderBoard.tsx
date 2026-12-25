@@ -145,7 +145,12 @@ export function PortfolioReorderBoard({ projects, onOrderSaved }: PortfolioReord
         </div>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        id="portfolio-reorder-dnd"
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
         <SortableContext
           items={items.map((item) => item.slug)}
           strategy={verticalListSortingStrategy}

@@ -170,7 +170,12 @@ export function ServiceReorderBoard({ services }: Props) {
         </div>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        id="service-reorder-dnd"
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
         <SortableContext
           items={items.map((item) => item.slug)}
           strategy={verticalListSortingStrategy}

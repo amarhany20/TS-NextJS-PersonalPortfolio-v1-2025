@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 interface ContactFormProps {
   heading?: string;
@@ -37,6 +38,19 @@ function validate(name: string, email: string, subject: string, message: string)
   return errors;
 }
 
+function ServicePrefillSync({ onPrefill }: { onPrefill: (prefilled: string) => void }) {
+  const searchParams = useSearchParams();
+  const requestedService = searchParams.get('service')?.trim() ?? '';
+
+  useEffect(() => {
+    if (requestedService) {
+      onPrefill(`Inquiry: ${requestedService}`.slice(0, 200));
+    }
+  }, [requestedService, onPrefill]);
+
+  return null;
+}
+
 export function ContactForm({ heading }: ContactFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -46,18 +60,8 @@ export function ContactForm({ heading }: ContactFormProps) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
 
-  // Prefill inquiry subject when arriving from a Services CTA (?service=...)
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const requestedService = params.get('service')?.trim();
-      if (requestedService) {
-        const prefilled = `Inquiry: ${requestedService}`.slice(0, 200);
-        setSubject((current) => (current.trim() ? current : prefilled));
-      }
-    } catch {
-      // Ignore malformed URL search params
-    }
+  const handlePrefill = useCallback((prefilled: string) => {
+    setSubject((current) => (current.trim() ? current : prefilled));
   }, []);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -111,6 +115,9 @@ export function ContactForm({ heading }: ContactFormProps) {
 
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-6">
+      <Suspense fallback={null}>
+        <ServicePrefillSync onPrefill={handlePrefill} />
+      </Suspense>
       <h3 className="text-lg font-semibold text-foreground mb-4">{heading ?? 'Send a message'}</h3>
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
