@@ -14,14 +14,19 @@ export async function buildPageMetadata(path: string, titleOverride?: string): P
     const siteUrl = (content.seo?.siteUrl ?? '').replace(/\/+$/, '');
     const pageUrl = siteUrl ? `${siteUrl}${path}` : undefined;
 
-    const baseTitle =
+    const normalizedPath = path.replace(/^\/+|\/+$/g, '');
+    const isHomePath = normalizedPath === '' || normalizedPath === 'home';
+    const segmentLabel =
       titleOverride ??
-      (content.seo?.title
-        ? `${titleOverride ?? path.replace(/^\//, '')} | ${displayName}`
-        : displayName);
+      (normalizedPath ? normalizedPath.charAt(0).toUpperCase() + normalizedPath.slice(1) : '');
+
+    const resolvedTitle = isHomePath
+      ? content.seo?.title || `${displayName} | Portfolio`
+      : `${segmentLabel} | ${displayName}`;
 
     return {
-      title: baseTitle,
+      // Use `absolute` so RootLayout's `title.template` (`%s | <Name>`) never double-appends the suffix.
+      title: { absolute: resolvedTitle },
       description:
         content.seo?.description || content.hero?.subtitle || 'Personal portfolio website.',
       alternates: pageUrl ? { canonical: pageUrl } : undefined,
@@ -29,7 +34,7 @@ export async function buildPageMetadata(path: string, titleOverride?: string): P
         ? {
             type: 'website',
             url: pageUrl,
-            title: baseTitle,
+            title: resolvedTitle,
             description: content.seo?.description || content.hero?.subtitle || undefined,
             siteName: displayName,
           }

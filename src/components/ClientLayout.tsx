@@ -83,14 +83,11 @@ export default function ClientLayout({ children, siteContent }: ClientLayoutProp
           </>
         )}
 
-        {/* Main Content: fixed, scrollable, between sidebars */}
+        {/* Main Content: fixed, scrollable; full-width on mobile/tablet, between fixed sidebars on lg+ */}
         <main
-          className={`fixed top-0 left-0 right-0 bottom-0 px-6 md:px-8 lg:px-12 py-6 pt-16 lg:pt-8 overflow-y-auto bg-[var(--background)]`}
-          style={{
-            zIndex: 10,
-            left: isStandalonePath ? '0px' : 'var(--sidebar-left-width, 280px)',
-            right: isStandalonePath ? '0px' : 'var(--sidebar-right-width, 108px)',
-          }}
+          className={`fixed top-0 bottom-0 left-0 right-0 z-10 overflow-y-auto bg-[var(--background)] px-4 sm:px-6 md:px-8 lg:px-12 py-6 ${
+            isStandalonePath ? '' : 'pt-20 lg:pt-8 lg:left-[280px] lg:right-[108px]'
+          }`}
         >
           <div className="w-full max-w-none space-y-6 lg:space-y-8 mx-auto">
             {children}

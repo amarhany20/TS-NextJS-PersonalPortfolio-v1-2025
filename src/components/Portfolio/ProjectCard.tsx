@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -17,12 +18,24 @@ const badgeStyles: Record<BadgeVariant, string> = {
  * Renders a compact project card for public portfolio listings.
  */
 export function ProjectCard({ project }: { project: Project }) {
+  const cover = project.gallery?.[0];
+
   return (
     <Link
       href={`/portfolio/${project.slug}`}
       className="group flex flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--card-bg)] transition hover:border-[var(--accent-primary)]/40"
     >
-      <div className="h-40 w-full bg-gradient-to-br from-[var(--border)]/20 to-transparent" />
+      <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-[var(--border)]/20 to-transparent">
+        {cover?.image ? (
+          <Image
+            src={cover.image}
+            alt={cover.alt || project.title}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+          />
+        ) : null}
+      </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-wrap gap-1">
           <ProjectBadge variant={statusVariant(project.status)}>
