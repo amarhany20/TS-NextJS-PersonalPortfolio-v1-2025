@@ -336,7 +336,7 @@ export function ExperienceForm({ mode, experience }: ExperienceFormProps) {
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <button
           type="submit"
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black shadow transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 order-1 sm:order-none"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast shadow transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 order-1 sm:order-none"
           disabled={!hydrated || submitting}
         >
           {!hydrated ? 'Loading…' : submitting ? 'Saving…' : submitLabel}

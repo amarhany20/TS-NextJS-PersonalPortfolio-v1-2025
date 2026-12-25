@@ -19,6 +19,7 @@ import {
   Eye,
   UserRound,
   Database,
+  Settings2,
   Menu,
   X,
   ChevronLeft,
@@ -35,6 +36,7 @@ import { ToastProvider } from '@/components/ui/ToastProvider';
 interface AdminLayoutShellProps {
   user: SessionUser;
   profile?: ProfileInfo;
+  unreadContactCount?: number;
   children: ReactNode;
 }
 
@@ -68,6 +70,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/admin/settings/visibility', label: 'Visibility', icon: Eye, category: 'system' },
   { href: '/admin/settings/theme', label: 'Theme Gallery', icon: Palette, category: 'system' },
   { href: '/admin/settings/backup', label: 'Backup & Restore', icon: Database, category: 'system' },
+  { href: '/admin/settings/setup', label: 'Setup Status', icon: Settings2, category: 'system' },
 ];
 
 function getInitials(displayName?: string) {
@@ -82,7 +85,12 @@ function getInitials(displayName?: string) {
   return matches.slice(0, 2).join('');
 }
 
-export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellProps) {
+export function AdminLayoutShell({
+  user,
+  profile,
+  unreadContactCount = 0,
+  children,
+}: AdminLayoutShellProps) {
   const pathname = usePathname();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -170,7 +178,22 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
                   : 'text-[var(--text-secondary)] group-hover:text-foreground'
               }`}
             />
-            {!isCollapsed && <span className="truncate">{item.label}</span>}
+            {!isCollapsed && <span className="truncate flex-1">{item.label}</span>}
+            {item.href === '/admin/contact' && unreadContactCount > 0 && (
+              <span
+                aria-label={`${unreadContactCount} unread contact submissions`}
+                className={`${
+                  isCollapsed
+                    ? 'absolute top-1 right-1 h-2 w-2 rounded-full bg-[var(--danger)]'
+                    : 'ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ' +
+                      (isActive
+                        ? 'bg-[var(--background)]/20 text-[var(--accent-contrast,#0f1116)]'
+                        : 'bg-[var(--accent-primary)] text-[var(--accent-contrast,#0f1116)]')
+                }`}
+              >
+                {!isCollapsed && (unreadContactCount > 99 ? '99+' : unreadContactCount)}
+              </span>
+            )}
           </Link>
         );
       })}
@@ -190,7 +213,7 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
           <div className="p-4 border-b border-[var(--border)]/60 flex items-center justify-between gap-2 shrink-0 h-16 bg-[var(--card-bg)]">
             {!isCollapsed && (
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-black font-bold text-xs shrink-0 shadow border border-[var(--border)]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-[var(--accent-contrast,#0f1116)] font-bold text-xs shrink-0 shadow border border-[var(--border)]">
                   {avatarPhoto ? (
                     <Image
                       src={avatarPhoto}
@@ -216,7 +239,7 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
             )}
 
             {isCollapsed && (
-              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-black font-bold text-xs shadow border border-[var(--border)]">
+              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-[var(--accent-contrast,#0f1116)] font-bold text-xs shadow border border-[var(--border)]">
                 {avatarPhoto ? (
                   <Image
                     src={avatarPhoto}
@@ -308,7 +331,7 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
               <span className="hidden sm:inline">Live Site</span>
             </Link>
 
-            <div className="flex h-8 w-8 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-black font-bold text-xs shadow border border-[var(--border)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-[var(--accent-contrast,#0f1116)] font-bold text-xs shadow border border-[var(--border)]">
               {avatarPhoto ? (
                 <Image
                   src={avatarPhoto}
@@ -345,7 +368,7 @@ export function AdminLayoutShell({ user, profile, children }: AdminLayoutShellPr
         >
           <div className="p-4 border-b border-[var(--border)] flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-black font-bold text-xs shrink-0 shadow border border-[var(--border)]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-[var(--accent-primary)] text-[var(--accent-contrast,#0f1116)] font-bold text-xs shrink-0 shadow border border-[var(--border)]">
                 {avatarPhoto ? (
                   <Image
                     src={avatarPhoto}

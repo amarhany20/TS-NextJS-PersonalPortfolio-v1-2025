@@ -156,7 +156,7 @@ export function SkillGroupsManager({ initialSkillGroups }: SkillGroupsManagerPro
           </button>
           <Link
             href="/admin/skills/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black shadow transition hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast shadow transition hover:opacity-90"
           >
             <Plus size={16} />
             New group

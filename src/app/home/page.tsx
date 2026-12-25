@@ -11,12 +11,25 @@
 import type { Metadata } from 'next';
 
 import HomeSections from '@/sections/home';
+import { SettingsService } from '@/server/services/SettingsService';
+import { buildPersonWebSiteJsonLd, serializeJsonLd } from '@/server/server-utils/jsonLd';
 import { buildPageMetadata } from '@/server/server-utils/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata('/home');
 }
 
-export default function HomePage() {
-  return <HomeSections />;
+export default async function HomePage() {
+  const settings = await SettingsService.getSiteContent();
+  const jsonLd = buildPersonWebSiteJsonLd(settings);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
+      <HomeSections />
+    </>
+  );
 }

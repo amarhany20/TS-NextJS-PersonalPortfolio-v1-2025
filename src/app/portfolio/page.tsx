@@ -1,14 +1,16 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import { PortfolioService } from '@/server/services/PortfolioService';
 import { SettingsService } from '@/server/services/SettingsService';
 import { ProjectGrid } from '@/components/Portfolio/ProjectGrid';
+import { PortfolioSearchBar } from '@/components/Portfolio/PortfolioSearchBar';
 import { StackFilterBar, filterProjectsByStack } from '@/components/Portfolio/StackFilterBar';
 import { buildPageMetadata } from '@/server/server-utils/seo';
 
 type Props = {
-  searchParams: Promise<{ stack?: string }>;
+  searchParams: Promise<{ stack?: string; q?: string; featured?: string }>;
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,8 +30,21 @@ export default async function PortfolioPage({ searchParams }: Props) {
 
   const params = await searchParams;
   const activeStack = params.stack?.trim() || null;
+  const query = params.q?.trim() || '';
+  const featuredOnly = params.featured === '1' || params.featured === 'true';
   const allProjects = await PortfolioService.getPublishedProjects();
-  const filtered = activeStack ? filterProjectsByStack(allProjects, activeStack) : allProjects;
+  let filtered = activeStack ? filterProjectsByStack(allProjects, activeStack) : allProjects;
+  if (featuredOnly) {
+    filtered = filtered.filter((project) => project.featured);
+  }
+  if (query) {
+    const lowered = query.toLowerCase();
+    filtered = filtered.filter((project) =>
+      [project.title, project.tagline, project.intro, project.summary, ...(project.stack || [])]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(lowered)),
+    );
+  }
   const featuredProjects = filtered.filter((project) => project.featured);
   const otherProjects = filtered.filter((project) => !project.featured);
 
@@ -40,9 +55,23 @@ export default async function PortfolioPage({ searchParams }: Props) {
         <p className="text-[var(--text-secondary)]">Selected projects and case studies</p>
       </div>
 
-      <StackFilterBar projects={allProjects} activeStack={activeStack} />
+      {allProjects.length > 0 && (
+        <div className="space-y-4">
+          <Suspense fallback={null}>
+            <PortfolioSearchBar
+              initialQuery={query}
+              featuredOnly={featuredOnly}
+              totalCount={allProjects.length}
+              filteredCount={filtered.length}
+            />
+          </Suspense>
+          <StackFilterBar projects={allProjects} activeStack={activeStack} />
+        </div>
+      )}
 
-      {filtered.length === 0 && allProjects.length > 0 && <FilterEmptyState stack={activeStack} />}
+      {filtered.length === 0 && allProjects.length > 0 && (
+        <FilterEmptyState stack={activeStack} query={query} />
+      )}
 
       {featuredProjects.length > 0 && (
         <section className="space-y-4">
@@ -68,14 +97,16 @@ export default async function PortfolioPage({ searchParams }: Props) {
   );
 }
 
-function FilterEmptyState({ stack }: { stack: string | null }) {
+function FilterEmptyState({ stack, query }: { stack: string | null; query: string }) {
   return (
     <section className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--card-bg)]/60 p-6 text-center">
       <h2 className="text-lg font-semibold text-foreground">No projects match that filter</h2>
       <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-secondary)]">
-        {stack
-          ? `No published projects use "${stack}". Try a different filter or clear to see all projects.`
-          : 'No published projects match the current filter.'}
+        {query
+          ? `No published projects match "${query}"${stack ? ` with "${stack}"` : ''}. Try broadening your search or clearing filters.`
+          : stack
+            ? `No published projects use "${stack}". Try a different filter or clear to see all projects.`
+            : 'No published projects match the current filter.'}
       </p>
     </section>
   );

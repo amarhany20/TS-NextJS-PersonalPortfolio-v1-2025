@@ -1,6 +1,14 @@
 import Link from 'next/link';
+import { Database, FolderPlus, Palette, PenSquare } from 'lucide-react';
 
 import { DashboardService } from '@/server/services/DashboardService';
+
+const QUICK_ACTIONS = [
+  { href: '/admin/portfolio/new', label: 'New Project', icon: FolderPlus },
+  { href: '/admin/blogs/new', label: 'New Blog Post', icon: PenSquare },
+  { href: '/admin/settings/theme', label: 'Switch Theme', icon: Palette },
+  { href: '/admin/settings/backup', label: 'Backup & Restore', icon: Database },
+];
 
 export default async function AdminDashboard() {
   const overview = await DashboardService.getAdminOverview();
@@ -32,6 +40,24 @@ export default async function AdminDashboard() {
           </p>
         ) : null}
       </header>
+
+      <section aria-labelledby="quick-actions-heading">
+        <h2 id="quick-actions-heading" className="text-lg font-semibold">
+          Quick actions
+        </h2>
+        <div className="mt-3 flex flex-wrap gap-3">
+          {QUICK_ACTIONS.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+            >
+              <Icon className="h-4 w-4 text-[var(--accent-primary)]" />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section>
         <h2 className="text-lg font-semibold">Key metrics</h2>

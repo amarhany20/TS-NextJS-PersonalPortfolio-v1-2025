@@ -68,6 +68,11 @@ export function ThemeGallery({ themes, activeThemeId }: ThemeGalleryProps) {
           body: JSON.stringify({ themeId }),
         });
 
+        if (response.status === 401) {
+          window.location.href = '/login?next=%2Fadmin%2Fsettings%2Ftheme';
+          return;
+        }
+
         if (!response.ok) {
           throw new Error('Request failed');
         }
@@ -90,17 +95,23 @@ export function ThemeGallery({ themes, activeThemeId }: ThemeGalleryProps) {
       return null;
     }
 
-    const baseClass = 'rounded-lg border px-4 py-3 text-sm';
+    const baseClass = 'rounded-lg border px-4 py-3 text-sm font-medium text-foreground';
     if (message.type === 'success') {
       return (
-        <div className={`${baseClass} border-emerald-400 text-emerald-100 bg-emerald-400/10`}>
+        <div
+          role="status"
+          aria-live="polite"
+          className={`${baseClass} border-[var(--success)]/60 bg-[var(--success)]/15`}
+        >
           {message.text}
         </div>
       );
     }
 
     return (
-      <div className={`${baseClass} border-red-400 text-red-100 bg-red-400/10`}>{message.text}</div>
+      <div role="alert" className={`${baseClass} border-[var(--danger)]/60 bg-[var(--danger)]/15`}>
+        {message.text}
+      </div>
     );
   }, [message]);
 
@@ -122,7 +133,7 @@ export function ThemeGallery({ themes, activeThemeId }: ThemeGalleryProps) {
               }`}
             >
               <div
-                className="h-36 w-full rounded-xl border border-white/10"
+                className="h-36 w-full rounded-xl border border-[var(--border)]"
                 style={{ backgroundImage: theme.previewGradient }}
               />
 
@@ -138,7 +149,7 @@ export function ThemeGallery({ themes, activeThemeId }: ThemeGalleryProps) {
                     </span>
                   )}
                   {isPreviewing && (
-                    <span className="rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-300">
+                    <span className="rounded-full border border-[var(--warning)]/60 bg-[var(--warning)]/20 px-3 py-1 text-xs font-semibold text-foreground">
                       Previewing
                     </span>
                   )}
@@ -171,7 +182,7 @@ export function ThemeGallery({ themes, activeThemeId }: ThemeGalleryProps) {
                     onClick={() => handlePreview(theme.id)}
                     className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                       isPreviewing
-                        ? 'border-amber-400 text-amber-200'
+                        ? 'border-[var(--warning)] bg-[var(--warning)]/15 text-foreground'
                         : 'border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-foreground'
                     }`}
                   >
@@ -185,7 +196,7 @@ export function ThemeGallery({ themes, activeThemeId }: ThemeGalleryProps) {
                   className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                     isActive
                       ? 'bg-[var(--accent-muted)] text-[var(--text-secondary)] cursor-not-allowed'
-                      : 'bg-[var(--accent-primary)] text-black hover:opacity-90'
+                      : 'bg-[var(--accent-primary)] text-[var(--accent-contrast,#0f1116)] hover:opacity-90'
                   } ${isPending ? 'opacity-75' : ''}`}
                 >
                   {isActive ? 'Active' : isPending ? 'Applying…' : 'Activate'}

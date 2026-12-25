@@ -135,7 +135,7 @@ export function PortfolioReorderBoard({ projects, onOrderSaved }: PortfolioReord
             type="button"
             onClick={handleSave}
             disabled={!dirty || status === 'saving'}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {status === 'saving' ? 'Saving…' : dirty ? 'Save order' : 'Saved'}
           </button>

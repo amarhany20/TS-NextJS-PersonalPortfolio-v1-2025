@@ -181,7 +181,7 @@ export function RecommendationsManager({ initialRecommendations }: Recommendatio
           </button>
           <Link
             href="/admin/recommendations/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black shadow transition hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast shadow transition hover:opacity-90"
           >
             <Plus size={16} />
             New recommendation
@@ -204,7 +204,7 @@ export function RecommendationsManager({ initialRecommendations }: Recommendatio
               type="button"
               className={`rounded-full px-3 py-1 font-medium capitalize transition ${
                 filter === option
-                  ? 'bg-[var(--accent-primary)] text-black'
+                  ? 'bg-[var(--accent-primary)] text-accent-contrast'
                   : 'text-muted-foreground'
               }`}
               onClick={() => setFilter(option)}

@@ -183,7 +183,7 @@ export function AttachmentsLibrary({ initialAssets }: AttachmentsLibraryProps) {
             type="button"
             onClick={handleFilePick}
             disabled={!hydrated || uploading}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Upload size={16} />
             {!hydrated ? 'Loading…' : uploading ? 'Uploading…' : 'Upload'}
