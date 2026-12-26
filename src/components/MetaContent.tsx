@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 
 // Simple static key->content mapping (extend as needed)
 const STATIC_META: Record<string, string> = {
@@ -25,7 +25,7 @@ export default function MetaContent({
   const Tag = as as keyof React.JSX.IntrinsicElements;
   const raw = STATIC_META[keyName] || fallback;
   if (!raw) return null;
-  const html = DOMPurify.sanitize(raw);
+  const html = sanitizeHtml(raw);
   return React.createElement(Tag as React.ElementType, {
     className,
     dangerouslySetInnerHTML: { __html: html },
