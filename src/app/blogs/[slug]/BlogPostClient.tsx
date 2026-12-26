@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitizeHtml, stripHtmlTags } from '@/utils/sanitizeHtml';
 import Link from 'next/link';
 
 import { trackBlogPostView } from '@/utils/analytics';
@@ -71,7 +71,7 @@ function buildContentMarkup(content: string) {
     return '<p class="text-[var(--text-secondary)]">No content yet.</p>';
   }
 
-  const sanitized = DOMPurify.sanitize(trimmed, { USE_PROFILES: { html: true } }).trim();
+  const sanitized = sanitizeHtml(trimmed).trim();
   const containsTags = /<\/?[a-z][^>]*>/i.test(sanitized);
 
   if (sanitized && containsTags) {
@@ -80,14 +80,10 @@ function buildContentMarkup(content: string) {
 
   const paragraphs = trimmed
     .split(/\n{2,}/)
-    .map((paragraph) =>
-      DOMPurify.sanitize(paragraph, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] }).trim(),
-    )
+    .map((paragraph) => stripHtmlTags(paragraph).trim())
     .filter(Boolean)
     .map((paragraph) => `<p>${paragraph}</p>`)
     .join('');
 
-  return (
-    paragraphs || `<p>${DOMPurify.sanitize(trimmed, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })}</p>`
-  );
+  return paragraphs || `<p>${stripHtmlTags(trimmed)}</p>`;
 }

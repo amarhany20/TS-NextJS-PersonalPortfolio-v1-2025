@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useMemo } from 'react';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import { ArrowRight, Download, FolderOpen } from 'lucide-react';
 import type { HeroContent } from '@/types/settings';
 
@@ -12,11 +12,11 @@ interface SummarySectionProps {
 export default function SummarySection({ hero }: SummarySectionProps) {
   const descriptionHtml = useMemo(() => {
     if (hero.descriptionHtml && hero.descriptionHtml.trim().length > 0) {
-      return DOMPurify.sanitize(hero.descriptionHtml);
+      return sanitizeHtml(hero.descriptionHtml);
     }
     if (hero.highlights.length) {
       const list = hero.highlights.map((item) => `<li>${item}</li>`).join('');
-      return DOMPurify.sanitize(`<ul>${list}</ul>`);
+      return sanitizeHtml(`<ul>${list}</ul>`);
     }
     return '';
   }, [hero.descriptionHtml, hero.highlights]);

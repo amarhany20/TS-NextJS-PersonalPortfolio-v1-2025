@@ -1,5 +1,4 @@
-import DOMPurify from 'isomorphic-dompurify';
-
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import { logger } from '@/utils/logger';
 
 export interface CompiledMdxResult {
@@ -87,9 +86,8 @@ export function compileProjectMdx(source?: string | null): CompiledMdxResult | n
 
     // Sanitize the final HTML so arbitrary CMS-authored HTML (e.g. <img
     // onerror>, <iframe>, javascript: links) cannot execute when rendered via
-    // dangerouslySetInnerHTML. The regex transforms above handle Markdown
-    // shapes; DOMPurify strips any dangerous HTML/schemes that slip through.
-    html = DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+    // dangerouslySetInnerHTML.
+    html = sanitizeHtml(html);
 
     return {
       source: trimmed,
